@@ -319,6 +319,7 @@ a.lawref:hover{text-decoration-color:var(--link)}
 <script src="data/site6.js"></script>
 <script src="data/site7.js"></script>
 <script src="data/site8.js"></script>
+<script src="data/site9.js"></script>
 <script src="data/status.js"></script>
 <script>
 (function(){
@@ -420,7 +421,7 @@ function allItems(){
   return (window.LAW_ITEMS||[]).map(it => Object.assign({ id: hash(it.s+"|"+it.law+"|"+it.jo+"|"+it.t) }, it, PATCH[it.t]||{}))
     .concat(LIB.map(it => Object.assign({ shared:true }, it)), (S.custom||[]).map(it => Object.assign({ custom:true }, it)));
 }
-function lawUrl(name, jo, kind){ let u = LAW+encodeURIComponent(kind||"법령")+"/"+encodeURIComponent(name); if (jo && (!kind||kind==="법령")) u += "/"+encodeURIComponent(jo.replace(/\s/g,"")); return u; }
+function lawUrl(name, jo, kind){ const jj = (jo||"").replace(/\s/g,""); if (/^별표/.test(jj) && (!kind||kind==="법령")) return LAW+encodeURIComponent("법령별표서식")+"/("+encodeURIComponent((name||"").replace(/\s/g,""))+","+encodeURIComponent(jj)+")"; let u = LAW+encodeURIComponent(kind||"법령")+"/"+encodeURIComponent(name); if (jj && (!kind||kind==="법령")) u += "/"+encodeURIComponent(jj); return u; }
 function applies(it,p){ if (!p) return true; if (p.type && it.ty && it.ty.length && !it.ty.includes(p.type)) return false; if (it.cd && it.cd.length && !it.cd.some(c=>(p.conds||[]).includes(c))) return false; return true; }
 const today=new Date(), TODAY=today.getFullYear()*10000+(today.getMonth()+1)*100+today.getDate();
 const toDate = n => new Date(Math.floor(n/10000), Math.floor(n/100)%100-1, n%100);
@@ -534,7 +535,7 @@ function itemHtml(it,p){
 const LAW_ALIAS = {"국토계획법":"국토의 계획 및 이용에 관한 법률","소방시설법":"소방시설 설치 및 관리에 관한 법률","산업집적법":"산업집적활성화 및 공장설립에 관한 법률","녹색건축물법":"녹색건축물 조성 지원법","건설폐기물법":"건설폐기물의 재활용촉진에 관한 법률"};
 const EXTRA_LAWS = ["항만법","원자력안전법","공항시설법","건설근로자의 고용개선 등에 관한 법률","토양환경보전법","건설폐기물의 재활용촉진에 관한 법률","승강기 안전관리법","전기안전관리법","도시교통정비 촉진법","경관법","화학물질관리법","물환경보전법","환경영향평가법","고압가스 안전관리법","위험물안전관리법","정보통신공사업법","소방시설공사업법","건축물관리법","산업안전보건법","녹색건축물 조성 지원법","대기환경보전법","재생에너지 개발ㆍ이용ㆍ보급 촉진법","산업집적활성화 및 공장설립에 관한 법률","지하안전관리에 관한 특별법","석면안전관리법","건설기술 진흥법","전기공사업법","군사기지 및 군사시설 보호법","자전거 이용 활성화에 관한 법률","화재의 예방 및 안전관리에 관한 법률","소방시설 설치 및 관리에 관한 법률","건축법","산업입지 및 개발에 관한 법률"];
 Object.assign(LAW_ALIAS, {"피난·방화규칙":"건축물의 피난ㆍ방화구조 등의 기준에 관한 규칙","피난ㆍ방화규칙":"건축물의 피난ㆍ방화구조 등의 기준에 관한 규칙","화재예방법":"화재의 예방 및 안전관리에 관한 법률","산업입지법":"산업입지 및 개발에 관한 법률","산안법":"산업안전보건법","녹색건축법":"녹색건축물 조성 지원법","에너지절약설계기준":"건축물의 에너지절약설계기준","국가계약법":"국가를 당사자로 하는 계약에 관한 법률","보험료징수법":"고용보험 및 산업재해보상보험의 보험료징수 등에 관한 법률","건설근로자법":"건설근로자의 고용개선 등에 관한 법률","하도급법":"하도급거래 공정화에 관한 법률"});
-let LAWRE = null, ADM = null;
+let LAWRE = null, ADM = null, ORD = {};
 const lawRoot = n => (n||"").replace(/\s*(시행령|시행규칙)$/, "");
 /* 법령명·약칭 + (시행령|시행규칙) + 제N조, 단독 '시행령 제N조', 단독 '제N조'(앞에 나온 법령 기준) 를 국가법령정보센터 링크로 */
 function linkLaws(s, base, bareOk){
@@ -543,8 +544,9 @@ function linkLaws(s, base, bareOk){
     const GOSI = []; (window.THEMES||[]).forEach(th=>(th.extra||[]).forEach(x=>{ const m=/^(.+?)\s*\((?:고시|계약예규|예규|훈령)\)$/.exec(x.label||""); if (m && !GOSI.includes(m[1])) GOSI.push(m[1]); }));
     const names = new Set([...lawNames(), ...EXTRA_LAWS, ...Object.keys(LAW_ALIAS), ...GOSI]);
     (window.THEMES||[]).forEach(th=>(th.laws||[]).forEach(l=>{ if (l && l[0]) names.add(lawRoot(l[0])); }));
+    (window.THEMES||[]).forEach(th=>(th.extra||[]).forEach(x=>{ if (/(조례|규칙)$/.test(x.label||"") && (x.url||"").includes(encodeURIComponent("자치법규"))) { ORD[x.label] = x.url; names.add(x.label); } }));
     const arr = [...names].filter(Boolean).sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
-    const JO = "제\\d+조(?:의\\d+)?";
+    const JO = "제\\d+조(?:의\\d+)?|별표\\s?\\d+(?:의\\d+)?";
     LAWRE = new RegExp("(" + arr.join("|") + ")(?:\\s*(시행령|시행규칙))?(?:\\s*(" + JO + "))?|(시행령|시행규칙)\\s*(" + JO + ")|(?<![가-힣A-Za-z·ㆍ])(법|영|규칙)\\s*(" + JO + ")|(" + JO + ")", "g");
     ADM = new Set([...allItems().filter(it=>it.kind==="행정규칙").map(it=>it.law), ...GOSI]);
   }
@@ -556,7 +558,7 @@ function linkLaws(s, base, bareOk){
     else if (sh){ const r0 = /(규칙|기준)$/.test(root) ? lawRoot(base || "") : root; if (!r0) return m; law = sh==="법" ? r0 : sh==="영" ? r0 + " 시행령" : (/규칙$/.test(last) && !/시행령$/.test(last) ? last : r0 + " 시행규칙"); j = jo4; last = law; lastEnd = off + m.length; }
     else { const gap = lastEnd < 0 ? null : txt.slice(lastEnd, off).replace(/제\d+[항호목]/g, "").replace(/별표\s?\d+(?:의\d+)?/g, "").replace(/[\s·ㆍ,및()「」]/g, ""); if (!last || (gap === null ? !bareOk : gap !== "")) return m; law = last; j = jo3; }
     lastEnd = off + m.length;
-    return `<a class="lawref" target="_blank" rel="noopener" href="${lawUrl(law, j, ADM.has(law) ? "행정규칙" : undefined)}">${m}</a>`;
+    return `<a class="lawref" target="_blank" rel="noopener" href="${ORD[law] || lawUrl(law, j, ADM.has(law) ? "행정규칙" : undefined)}">${m}</a>`;
   });
 }
 let permitSec = "flow", permitGrp = "";
