@@ -220,6 +220,10 @@ mark{background:rgba(255,190,0,.38);color:inherit;border-radius:2px;padding:0 1p
 .thtable td:first-child{white-space:nowrap;font-weight:700}
 .thtable td.sh:first-child{white-space:normal;font-weight:400}
 .thtable td.wr{white-space:normal}
+.bgcard{margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.bgcard h3{margin:0 0 4px;font-size:16px}
+.bgcard p{margin:6px 0}
+.bgmeta{font-size:13px;color:var(--sub)}
 .thtable td.nt{font-size:13px;line-height:1.65;color:var(--sub);vertical-align:top;background:var(--bg)}
 .cat a{color:var(--link)}
 .thfig{margin:4px 0 16px;padding:14px 12px 10px;background:var(--surface2);border:1px solid var(--line);border-radius:10px}
@@ -348,6 +352,7 @@ a.lawref:hover{text-decoration-color:var(--link)}
 <script src="data/site14.js"></script>
 <script src="data/scale.js"></script>
 <script src="data/site15.js"></script>
+<script src="data/background.js"></script>
 <script src="data/status.js"></script>
 <script>
 (function(){
@@ -736,11 +741,23 @@ function renderStatus(){
   const ar = k => sortKey===k?(sortDesc?" ▼":" ▲"):"";
   let h = `<div class="shead"><div><h2>법령 개정 현황</h2><p>${STATUS?`마지막 확인 <b>${esc(STATUS.checkedAt)}</b> · 국가법령정보센터 현행 법령 기준`:"개정정보가 없습니다."}</p></div></div>
     <p class="small">매일 아침 국가법령정보센터에서 개정 여부를 자동으로 확인해 이 페이지에 반영합니다. 📖 링크는 언제나 현행 원문으로 열립니다.</p>
-    ${stale>14?`<div class="notice">이 페이지의 개정정보가 ${stale}일 전 기준입니다.</div>`:""}`;
+    ${stale>14?`<div class="notice">이 페이지의 개정정보가 ${stale}일 전 기준입니다.</div>`:""}${(window.LAW_BACKGROUND||[]).length?`<p><button class="btn" data-act="toBg">📜 법령 배경 — 사고가 계기가 된 법령과 도입 시기 ↓</button></p>`:""}`;
   if (STATUS&&STATUS.history&&STATUS.history.length) h += `<h3 class="cat">개정 감지 이력</h3><div class="tablewrap"><table><tr><th>감지일</th><th>법령</th><th>이전 시행</th><th>새 시행</th><th>공포</th></tr>${STATUS.history.slice(0,30).map(x=>`<tr><td class="n">${esc(x.date)}</td><td><a target="_blank" rel="noopener" href="${lawUrl(x.law)}">${esc(x.law)}</a></td><td class="n">${fmt(x.fromEfYd)}</td><td class="n"><b>${fmt(x.toEfYd)}</b></td><td>${esc(x.anc||fmt(x.toAncYd))}</td></tr>`).join("")}</table></div>`;
   h += `<div class="tablewrap"><table><tr><th data-sort="n">법령명${ar("n")}</th><th data-sort="efYd">시행일${ar("efYd")}</th><th data-sort="ancYd">공포일${ar("ancYd")}</th><th>공포번호·구분</th><th>상태</th>${STAGES.map(s=>`<th>${s.label.replace("단계","")}</th>`).join("")}</tr>
     ${rows.map(r=>`<tr><td><a target="_blank" rel="noopener" href="${lawUrl(r.n,"",r.kind)}">${esc(r.n)}</a></td><td class="n">${fmt(r.s.efYd)}</td><td class="n">${fmt(r.s.ancYd)}</td><td class="small">${esc(r.s.anc||r.s.ancNo||"")}</td><td>${badges(r.n)}</td>${r.per.map(c=>`<td class="n">${c||""}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  h += lawBgHtml();
   $("#view").innerHTML = h;
+}
+/* ---------- 법령 배경 (window.LAW_BACKGROUND) ---------- */
+function lawBgHtml(){
+  const B = window.LAW_BACKGROUND||[]; if (!B.length) return "";
+  const c = (s, b) => linkLaws(s||"", b||"건축법").replace(/\n/g,"<br>");
+  const tb = (head, rows, base, colw) => `<div class="tablewrap"><table class="ptable thtable"><tr>${head.map((x,i)=>`<th${colw&&colw[i]?` style="width:${colw[i]}"`:""}>${esc(x)}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map((x,i)=>`<td data-label="${esc(head[i])}" class="${i===0?"wr":""}">${c(x, base)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  let h = `<section id="lawbg" class="bgsec"><h2 style="margin-top:28px">📜 법령 배경</h2><p class="small">${esc(window.LAW_BACKGROUND_NOTE||"")}</p>`;
+  B.forEach(x=>{ h += `<article class="bgcard"><h3>${esc(x.icon||"")} ${esc(x.title)}</h3><p class="bgmeta">${c(x.meta, x.base)}</p>${x.lead?`<p>${c(x.lead, x.base)}</p>`:""}${tb(["시기 (공포)","계기","바뀐 내용","근거"], x.rows, x.base, ["13%","24%","",""])}${x.note?`<p class="small" style="margin:6px 0 0">${c(x.note, x.base)}</p>`:""}</article>`; });
+  const M = window.LAW_BACKGROUND_MORE||[];
+  if (M.length) h += `<h3 class="cat">그 밖에 사고가 계기가 된 법령</h3>${tb(["법령","제정·시행","계기","주요 내용"], M, "건축법", ["22%","18%","22%",""])}`;
+  return h + `</section>`;
 }
 function renderQuick(){
   const q=window.QUICK_LAWS||[];
@@ -826,6 +843,7 @@ document.addEventListener("click", e=>{
   const a=t.dataset.act;
   if (a==="add") itemDialog(null); else if (a==="csv") csv([tab]); else if (a==="csvAll") csv(STAGES.map(s=>s.key));
   else if (a==="scReset"){ SC = Object.assign({}, window.SCALE_DEFAULT||{}); lsSet("steelLawHelper.scale", SC); renderScale(); }
+  else if (a==="toBg"){ const s=document.getElementById("lawbg"); if (s) s.scrollIntoView({behavior:"smooth"}); }
   else if (a==="backup") saveFile(`${stamp()}_법규아카이브_백업.json`, JSON.stringify({ projects:S.projects, custom:S.custom }, null, 1));
 });
 document.addEventListener("keydown", e=>{ if ((e.key==="Enter"||e.key===" ") && e.target.dataset && e.target.dataset.type!==undefined){ e.preventDefault(); e.target.click(); } });
