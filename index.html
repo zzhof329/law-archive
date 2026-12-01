@@ -341,6 +341,7 @@ a.lawref:hover{text-decoration-color:var(--link)}
 <script src="data/site11.js"></script>
 <script src="data/site12.js"></script>
 <script src="data/site13.js"></script>
+<script src="data/site14.js"></script>
 <script src="data/scale.js"></script>
 <script src="data/status.js"></script>
 <script>
@@ -701,7 +702,7 @@ function renderScale(){
   const num = (k,lab,ph) => `<label class="scf">${lab}<input class="scin" data-sc="${k}" type="number" inputmode="decimal" min="0" step="any" value="${esc(SC[k]==null?"":SC[k])}" placeholder="${esc(ph||"")}"></label>`;
   const sel = (k,lab,opts) => `<label class="scf">${lab}<select class="scin" data-sc="${k}">${opts.map(o=>`<option${SC[k]===o?" selected":""}>${o}</option>`).join("")}</select></label>`;
   $("#view").innerHTML = `<div class="shead"><div><h2>규모 검토</h2><p>용도와 규모를 넣으면 검토할 인허가·법규를 키워드와 짧은 설명으로 보여줍니다. 자세한 기준은 각 항목의 <b>테마 →</b>에서 확인하세요.</p></div><button class="btn" data-act="scReset">↺ 예시값으로</button></div>
-    <div class="panel"><div class="scgrid">${sel("use","용도",["공장","창고","업무시설(사무동)"])}${sel("rg","지역",["포항","광양","기타"])}${num("w","폭 (m)")}${num("l","길이 (m)")}${num("h","높이 (m)")}${num("fl","지상 층수")}${num("bf","지하 층수")}${num("ga","연면적 (㎡)","비우면 폭×길이×층수")}${num("span","최대 기둥 간격 (m)","비우면 폭")}</div>
+    <div class="panel"><div class="scgrid">${sel("use","용도",window.SCALE_USES||["공장","창고","업무시설(사무동)"])}${sel("rg","지역",["포항","광양","기타"])}${num("w","폭 (m)")}${num("l","길이 (m)")}${num("h","높이 (m)")}${num("fl","지상 층수")}${num("bf","지하 층수")}${num("ga","연면적 (㎡)","비우면 폭×길이×층수")}${num("span","최대 기둥 간격 (m)","비우면 폭")}</div>
     <div class="frow">${(window.SCALE_FLAGS||[]).map(f=>`<label class="chip${SC[f[0]]?" on":""}"><input type="checkbox" class="scin" data-sc="${f[0]}"${SC[f[0]]?" checked":""}>${esc(f[1])}</label>`).join("")}</div>
     <p class="scsum" id="scSum"></p></div>
     <div id="scRes"></div>
