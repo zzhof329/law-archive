@@ -160,9 +160,9 @@ td.n{font-family:var(--f-mono);font-size:12.5px;white-space:nowrap;font-variant-
 .scf{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--sub);font-weight:700;letter-spacing:.02em}
 .scf input,.scf select{width:100%;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-weight:400;font-size:14px;letter-spacing:0}
 .scsum{display:flex;flex-wrap:wrap;gap:6px 8px;margin:12px 0 2px;font-variant-numeric:tabular-nums}
-.scsum .sci{display:inline-flex;align-items:baseline;gap:6px;background:var(--steel);border:1px solid var(--link);color:var(--steel-ink);border-radius:6px;padding:5px 11px;font-size:13.5px;font-weight:600}
-.scsum .sci b{font-size:15px;font-weight:800}
-.scsum .sci small{font-size:12px;font-weight:400;opacity:.85}
+.scsum .sci{display:inline-flex;align-items:baseline;gap:6px;background:#fff;border:1px solid var(--line);color:#111;border-radius:6px;padding:5px 11px;font-size:13.5px;font-weight:700}
+.scsum .sci b{font-size:15px;font-weight:800;color:#111}
+.scsum .sci small{font-size:12px;font-weight:500;color:#444}
 .scgf{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--topH,56px) + 52px);z-index:3}
 @media (max-width:820px){ .scgf{top:calc(env(safe-area-inset-top,0px) + 46px)} }
 @media (max-width:640px){ .scgf{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 10px} .scgf::-webkit-scrollbar{display:none} .scgf .chip{flex:0 0 auto} }
@@ -360,6 +360,7 @@ a.lawref:hover{text-decoration-color:var(--link)}
 <script src="data/scale.js"></script>
 <script src="data/site15.js"></script>
 <script src="data/site16.js"></script>
+<script src="data/site17.js"></script>
 <script src="data/background.js"></script>
 <script src="data/status.js"></script>
 <script>
@@ -722,7 +723,7 @@ function renderScale(){
   const num = (k,lab,ph) => `<label class="scf">${lab}<input class="scin" data-sc="${k}" type="number" inputmode="decimal" min="0" step="any" value="${esc(SC[k]==null?"":SC[k])}" placeholder="${esc(ph||"")}"></label>`;
   const sel = (k,lab,opts) => `<label class="scf">${lab}<select class="scin" data-sc="${k}">${opts.map(o=>`<option${SC[k]===o?" selected":""}>${o}</option>`).join("")}</select></label>`;
   $("#view").innerHTML = `<div class="shead"><div><h2>규모 검토</h2><p>용도와 규모를 넣으면 검토할 인허가·법규를 키워드와 짧은 설명으로 보여줍니다. 자세한 기준은 각 항목의 <b>테마 →</b>에서 확인하세요.</p></div><button class="btn" data-act="scReset">↺ 예시값으로</button></div>
-    <div class="panel"><div class="scgrid">${sel("use","용도",window.SCALE_USES||["공장","창고","업무시설(사무동)"])}${sel("rg","지역",["포항","광양","기타"])}${num("w","폭 (m)")}${num("l","길이 (m)")}${num("h","높이 (m)")}${num("fl","지상 층수")}${num("bf","지하 층수")}${num("ga","연면적 (㎡)","비우면 폭×길이×층수")}${num("span","최대 기둥 간격 (m)","비우면 폭")}</div>
+    <div class="panel"><div class="scgrid">${sel("use","용도",window.SCALE_USES||["공장","창고","업무시설(사무동)"])}${sel("rg","지역",["포항","광양","기타"])}${num("w","폭 (m)")}${num("l","길이 (m)")}${num("h","높이 (m)")}${num("fl","지상 층수")}${num("bf","지하 층수")}${num("ga","연면적 (㎡)","비우면 폭×길이×층수")}${num("span","최대 기둥 간격 (m)","비우면 폭")}${num("cost","총공사비 (억 원)","미정이면 비움")}</div>
     <div class="scsum" id="scSum" aria-live="polite"></div>
     <div class="frow">${(window.SCALE_FLAGS||[]).map(f=>`<label class="chip${SC[f[0]]?" on":""}"><input type="checkbox" class="scin" data-sc="${f[0]}"${SC[f[0]]?" checked":""}>${esc(f[1])}</label>`).join("")}</div>
     </div>
