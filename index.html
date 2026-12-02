@@ -138,6 +138,11 @@ details[open] summary .caret{transform:rotate(90deg)}
 .tag.new{background:var(--newbg);color:var(--new);font-weight:700}.tag.soon{background:var(--fixbg);color:var(--fix);font-weight:700}
 .tag.custom{background:var(--fixbg);color:var(--fix)}
 .st{width:100%;padding:6px;border-radius:6px;border:1px solid var(--line);background:var(--surface);font-size:13.5px}
+.ccnt{margin-left:6px;font-size:13px;color:var(--ink);font-weight:400}
+.ccnt b{font-weight:800}
+.stf{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.stf .chip small{font-size:11.5px;opacity:.8;margin-left:3px}
+.stf .chip.s-ok:not(.on){border-color:var(--ok);color:var(--ok)}.stf .chip.s-fix:not(.on){border-color:var(--fix);color:var(--fix)}.stf .chip.s-na:not(.on){color:var(--na)}
 .st.ok{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
 .st.fix{background:var(--fixbg);color:var(--fix);border-color:var(--fix)}
 .st.na{background:var(--nabg);color:var(--na)}
@@ -322,7 +327,7 @@ a.lawref:hover{text-decoration-color:var(--link)}
 <div class="wrap">
   <div class="tabs" id="tabs" role="tablist"></div>
   <details class="panel" id="condPanel" hidden>
-    <summary><span class="caret">▸</span> 프로젝트 조건 <span class="sumtxt" id="condSum"></span></summary>
+    <summary><span class="caret">▸</span> 프로젝트 조건 <span class="sumtxt" id="condSum"></span> <span class="ccnt" id="condCnt"></span></summary>
     <div class="frow"><span class="flbl">공사유형</span><span id="typeChips" class="frow" style="margin:0"></span></div>
     <div class="frow"><span class="flbl">해당 조건</span><span id="condChips" class="frow" style="margin:0"></span></div>
     <div class="frow"><label class="chip" id="onlyChip"><input type="checkbox" id="onlyApply"> 해당 항목만 보기</label><button type="button" class="chip" id="condReset" title="공사유형을 '전체'로 바꾸고 해당 조건 체크를 모두 해제합니다" style="font:inherit;font-size:13px;color:var(--sub)">↺ 조건 초기화</button></div>
@@ -495,7 +500,8 @@ function render(){
     $("#condSum").textContent = `${p.type||"공사유형 전체"} · 조건 ${(p.conds||[]).length}개${p.only?" · 해당 항목만":""}`;
   }
   const items=allItems();
-  $("#tabs").innerHTML = `<button class="tab ${tab==="home"?"on":""}" data-tab="home" role="tab">홈</button>` + STAGES.map(s=>{ const l=items.filter(it=>it.s===s.key&&applies(it,p)); return `<button class="tab ${tab===s.key?"on":""}" data-tab="${s.key}" role="tab">${s.label}<span class="cnt">${l.filter(it=>done(p,it.id)).length}/${l.length}</span></button>`; }).join("")
+  if (isStage){ const a=items.filter(it=>it.s===tab); $("#condCnt").innerHTML = `· 전체 <b>${a.length}</b>개 · 해당 <b>${a.filter(it=>applies(it,p)).length}</b>개`; }
+  $("#tabs").innerHTML = `<button class="tab ${tab==="home"?"on":""}" data-tab="home" role="tab">홈</button>` + STAGES.map(s=>{ const l=items.filter(it=>it.s===s.key&&applies(it,p)); return `<button class="tab ${tab===s.key?"on":""}" data-tab="${s.key}" role="tab">${s.label}<span class="cnt" title="해당 항목 / 전체 항목">${l.length}/${items.filter(it=>it.s===s.key).length}</span></button>`; }).join("")
     + `<button class="tab ${tab==="permit"?"on":""}" data-tab="permit" role="tab">인허가</button><button class="tab ${tab==="scale"?"on":""}" data-tab="scale" role="tab">규모 검토</button><button class="tab ${tab==="theme"?"on":""}" data-tab="theme" role="tab">테마별 법규</button><button class="tab ${tab==="status"?"on":""}" data-tab="status" role="tab">개정 현황</button><button class="tab ${tab==="quick"?"on":""}" data-tab="quick" role="tab">바로가기·관리</button>`;
   if (tab==="home") renderHome(); else if (tab==="permit") renderPermit(); else if (tab==="scale") renderScale(); else if (tab==="theme") renderTheme(); else if (tab==="status") renderStatus(); else if (tab==="quick") renderQuick(); else renderStage();
 }
@@ -544,18 +550,22 @@ function renderHome(){
       </ol></div></div>
   </section>`;
 }
+let stF = null;   /* 단계 탭 상태 필터: null=전체, ""=미확인, "ok", "fix", "na" */
 function renderStage(listOnly){
   const stage=STAGES.find(s=>s.key===tab)||STAGES[0]; const p=P(); const all=allItems().filter(it=>it.s===stage.key);
   const appl=all.filter(it=>applies(it,p)), dn=appl.filter(it=>done(p,it.id)).length, fx=appl.filter(it=>((p&&p.status||{})[it.id]||{}).st==="fix").length;
   const pct = appl.length?Math.round(dn/appl.length*100):0; const q=stageQ.trim().toLowerCase();
   let shown = all.filter(it=>!(p&&p.only)||applies(it,p));
   if (q) shown = shown.filter(it=>[it.t,it.d,it.p,it.law,it.jo,it.c].join(" ").toLowerCase().includes(q));
+  const stOf = it => ((p&&p.status||{})[it.id]||{}).st||"";
+  const stfHtml = `<div class="stf" role="group" aria-label="상태별 보기"><button type="button" class="chip${stF===null?" on":""}" data-stf="all">전체<small>${shown.length}</small></button>${ST.map(([v,l])=>[v,l]).sort((a,b)=>["ok","fix","","na"].indexOf(a[0])-["ok","fix","","na"].indexOf(b[0])).map(([v,l])=>`<button type="button" class="chip s-${v||"none"}${stF===v?" on":""}" data-stf="${v||"none"}">${l}<small>${shown.filter(it=>stOf(it)===v).length}</small></button>`).join("")}</div>`;
+  if (stF!==null) shown = shown.filter(it=>stOf(it)===stF);
   const cats=[]; shown.forEach(it=>{ if(!cats.includes(it.c)) cats.push(it.c); });
   let h = `<div class="shead"><div><h2>${esc(stage.label)} 체크리스트</h2><p>${esc(stage.desc)}</p></div>
     <div class="prog"><div class="bar"><i style="width:${pct}%"></i></div><div class="progtxt">해당 ${appl.length}건 중 처리 ${dn}건 · ${pct}%${fx?` · <b style="color:var(--fix)">보완필요 ${fx}</b>`:""}</div></div></div>
     <div class="tools"><input id="stageQ" placeholder="이 단계에서 검색" value="${esc(stageQ)}" aria-label="단계 내 검색"><button class="btn" data-act="add">+ 항목 추가</button><button class="btn" data-act="csv">CSV 저장</button></div>`;
-  let L = "";
-  if (!shown.length) L += `<div class="empty">표시할 항목이 없습니다.</div>`;
+  let L = stfHtml;
+  if (!shown.length) L += `<div class="empty">${stF!==null?"이 상태의 항목이 없습니다.":"표시할 항목이 없습니다."}</div>`;
   cats.forEach(c=>{ L+=`<div class="cat">${esc(c)}</div>`; shown.filter(it=>it.c===c).forEach(it=>L+=itemHtml(it,p)); });
   const box = $("#stageList");
   if (listOnly && box) { box.innerHTML = L; return; }
@@ -846,6 +856,7 @@ document.addEventListener("click", e=>{
   const psb=t.closest("[data-psec]"); if (psb){ permitSec=psb.dataset.psec; permitGrp=""; renderPermit(); const nav=document.querySelector(".psub"); if (nav && window.scrollY > nav.offsetTop) window.scrollTo(0, Math.max(0, nav.offsetTop-120)); return; }
   const pgb=t.closest("[data-pgrp]"); if (pgb){ permitGrp=pgb.dataset.pgrp; renderPermit(); return; }
   const sg=t.closest("[data-sgo]"); if (sg){ if (sg.dataset.sgo==="stage"){ go(sg.dataset.stage); stageQ=sg.dataset.q||""; renderStage(); } else { permitSec=sg.dataset.sec||"items"; permitGrp=""; go("permit"); flashHit(sg.dataset.hit, sg.dataset.hk); } return; }
+  const sfb=t.closest("[data-stf]"); if (sfb){ const v=sfb.dataset.stf; stF = v==="all" ? null : v==="none" ? "" : v; renderStage(true); return; }
   const scg=t.closest("[data-scg]"); if (scg){ SCG=scg.dataset.scg; scUpdate(); const f=document.querySelector(".scgf"); if (f && window.scrollY > f.offsetTop) window.scrollTo(0, Math.max(0, f.offsetTop-120)); return; }
   const thb=t.closest("[data-th]"); if (thb){ themeKey=thb.dataset.th; if (tab!=="theme") go("theme"); else { themeQ=""; renderTheme(); window.scrollTo(0,0); } flashHit(thb.dataset.hit, thb.dataset.hk); return; }
   const tb=t.closest("[data-tab]"); if (tb){ e.preventDefault(); go(tb.dataset.tab); return; }
