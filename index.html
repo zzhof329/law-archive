@@ -160,7 +160,16 @@ td.n{font-family:var(--f-mono);font-size:12.5px;white-space:nowrap;font-variant-
 .notice{background:var(--fixbg);color:var(--fix);border-radius:8px;padding:8px 12px;font-size:13.5px;margin-top:10px}
 .small{font-size:12.5px;color:var(--sub)}
 .fg .z1{fill:var(--steel);stroke:var(--link);stroke-width:1}.fg .z2{fill:var(--surface);stroke:var(--sub);stroke-width:1.2}.fg .z3{fill:var(--tybg);stroke:var(--ty);stroke-width:1.2}.fg .z4{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.2}.fg .z5{fill:var(--condbg);stroke:var(--cond);stroke-width:1.2}.fg .z6{fill:var(--newbg);stroke:var(--new);stroke-width:1.2}.fg .wl{stroke:#fff}
-/* 규모 검토 */
+/* 테마 블록 나란히 (side) */
+.bpair{display:grid;grid-template-columns:var(--bc,minmax(0,1fr) minmax(0,1fr));gap:0 16px;align-items:start}
+.bpair table{min-width:0}
+.bpair th{white-space:normal}
+td.c{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:900px){ .bpair{grid-template-columns:minmax(0,1fr)} .bpair table{min-width:520px} }
+/* 체크리스트 (규모 검토) */
+.scmode{margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;background:var(--surface2)}
+.scmode>b{display:block;font-size:13px;margin-bottom:8px}
+.scmode .frow{margin-top:8px}
 .scgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px 12px}
 .scf{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--sub);font-weight:700;letter-spacing:.02em}
 .scf input,.scf select{width:100%;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-weight:400;font-size:14px;letter-spacing:0}
@@ -367,6 +376,7 @@ a.lawref:hover{text-decoration-color:var(--link)}
 <script src="data/site16.js"></script>
 <script src="data/site17.js"></script>
 <script src="data/site18.js"></script>
+<script src="data/site19.js"></script>
 <script src="data/background.js"></script>
 <script src="data/status.js"></script>
 <script>
@@ -503,7 +513,7 @@ function render(){
   const items=allItems();
   if (isStage){ const a=items.filter(it=>it.s===tab); $("#condCnt").innerHTML = `· 전체 <b>${a.length}</b>개 · 해당 <b>${a.filter(it=>applies(it,p)).length}</b>개`; }
   $("#tabs").innerHTML = `<button class="tab ${tab==="home"?"on":""}" data-tab="home" role="tab">홈</button>` + STAGES.map(s=>{ const l=items.filter(it=>it.s===s.key&&applies(it,p)); return `<button class="tab ${tab===s.key?"on":""}" data-tab="${s.key}" role="tab">${s.label}<span class="cnt" title="해당 항목 / 전체 항목">${l.length}/${items.filter(it=>it.s===s.key).length}</span></button>`; }).join("")
-    + `<button class="tab ${tab==="permit"?"on":""}" data-tab="permit" role="tab">인허가</button><button class="tab ${tab==="scale"?"on":""}" data-tab="scale" role="tab">규모 검토</button><button class="tab ${tab==="theme"?"on":""}" data-tab="theme" role="tab">테마별 법규</button><button class="tab ${tab==="status"?"on":""}" data-tab="status" role="tab">개정 현황</button><button class="tab ${tab==="quick"?"on":""}" data-tab="quick" role="tab">바로가기·관리</button>`;
+    + `<button class="tab ${tab==="permit"?"on":""}" data-tab="permit" role="tab">인허가</button><button class="tab ${tab==="scale"?"on":""}" data-tab="scale" role="tab">체크리스트</button><button class="tab ${tab==="theme"?"on":""}" data-tab="theme" role="tab">테마별 법규</button><button class="tab ${tab==="status"?"on":""}" data-tab="status" role="tab">개정 현황</button><button class="tab ${tab==="quick"?"on":""}" data-tab="quick" role="tab">바로가기·관리</button>`;
   if (tab==="home") renderHome(); else if (tab==="permit") renderPermit(); else if (tab==="scale") renderScale(); else if (tab==="theme") renderTheme(); else if (tab==="status") renderStatus(); else if (tab==="quick") renderQuick(); else renderStage();
 }
 function renderHome(){
@@ -528,8 +538,8 @@ function renderHome(){
   <div class="flow">${STAGES.map((s,i)=>{ const l=items.filter(it=>it.s===s.key&&applies(it,p)), dn=l.filter(it=>done(p,it.id)).length, pct=l.length?Math.round(dn/l.length*100):0;
     return `<button class="stage" data-tab="${s.key}"><span class="no">STEP ${i+1}</span><h3>${esc(s.label)}</h3><p>${esc(s.desc)}</p><div class="bar"><i style="width:${pct}%"></i></div><span class="mini">${esc(p?p.name:"")} · ${dn}/${l.length} 처리</span></button>`; }).join("")}</div>
 
-  <section class="sec"><h2>규모 검토</h2><p>용도·폭·길이·높이·층수를 넣으면 검토할 인허가·구조·방화·피난·소방 항목을 키워드로 바로 보여줍니다.</p>
-    <button class="btn" data-tab="scale">규모 검토 열기 →</button></section>
+  <section class="sec"><h2>체크리스트</h2><p>공사 구분(신설·대수선·철거)과 용도·폭·길이·높이·층수를 넣으면 검토할 인허가·구조·방화·피난·소방·해체 항목을 키워드로 바로 보여줍니다.</p>
+    <button class="btn" data-tab="scale">체크리스트 열기 →</button></section>
 
   <section class="sec"><h2>테마별 법규</h2><p>내화구조·방화구획처럼 건축법 주요 주제별로 핵심 기준과 관련 조문을 모았습니다.</p>
     <div class="thchips">${(window.THEMES||[]).map(x=>`<button class="thchip" data-th="${x.key}">${x.icon||""} ${esc(x.name)}</button>`).join("")}</div></section>
@@ -698,6 +708,7 @@ function applySearch(t){
 }
 
 let themeKey = "";
+function bpair(bs, hs){ let o = "", i = 0; while (i < hs.length){ const nx = bs[i+1]; if (nx && nx.side){ o += `<div class="bpair"${typeof nx.side==="string"?` style="--bc:${nx.side}"`:""}><div>${hs[i]}</div><div>${hs[i+1]}</div></div>`; i += 2; } else { o += hs[i]; i++; } } return o; }
 function renderTheme(){
   const TH = window.THEMES||[]; const p=P();
   if (!TH.length){ $("#view").innerHTML = `<div class="empty">테마 데이터가 없습니다.</div>`; return; }
@@ -713,7 +724,7 @@ function renderTheme(){
       ${th.fig?`<figure class="thfig"><span class="swipe">↔ 좌우로 밀어서 보기</span>${th.fig.svg}<figcaption>${esc(th.fig.cap||"")} · 이해를 돕기 위한 개념도이며, 수치는 아래 기준과 원문으로 확인하세요.</figcaption></figure>`:""}
       <dl class="rules">${(th.rules||[]).map(r=>`<dt>${esc(r.h)}</dt><dd>${linkLaws(r.t, tb)}</dd>`).join("")}</dl>
       ${th.table?`<div class="tablewrap"><table class="ptable thtable"><tr>${th.table.head.map((x,i)=>`<th${th.table.colw&&th.table.colw[i]?` style="width:${th.table.colw[i]}"`:""}>${esc(x)}</th>`).join("")}</tr>${th.table.rows.map(r=>`<tr>${r.map((c,i)=>`<td data-label="${esc(th.table.head[i])}">${cell(c, tb)}</td>`).join("")}</tr>`).join("")}</table></div>`:""}
-      ${(th.blocks||[]).map(b=>`<h3 class="cat"><span>${linkLaws(b.title||"", b.base||tb)}</span></h3>${b.note?`<p class="small" style="margin:0 0 6px">${linkLaws(b.note, b.base||tb)}</p>`:""}${b.fig?`<figure class="thfig"><span class="swipe">↔ 좌우로 밀어서 보기</span>${b.fig}</figure>`:""}${b.table?`<div class="tablewrap"><table class="ptable thtable"><tr>${b.table.head.map((x,i)=>`<th${b.table.colw&&b.table.colw[i]?` style="width:${b.table.colw[i]}"`:""}>${esc(x)}</th>`).join("")}</tr>${b.table.rows.map(r=>{ const sh = r[0]===null; return `<tr>${r.map((c,i)=> c===null ? "" : `<td data-label="${esc(b.table.head[i])}"${(c&&c.rs)?` rowspan="${c.rs}"`:""} class="${[sh&&r.slice(0,i).every(x=>x===null)?"sh":"", (c&&c.cls)||""].join(" ").trim()}">${cell(cv(c), b.base||tb, !!b.base)}</td>`).join("")}</tr>`; }).join("")}</table></div>`:""}`).join("")}
+      ${bpair(th.blocks||[], (th.blocks||[]).map(b=>`<h3 class="cat"><span>${linkLaws(b.title||"", b.base||tb)}</span></h3>${b.note?`<p class="small" style="margin:0 0 6px">${linkLaws(b.note, b.base||tb)}</p>`:""}${b.fig?`<figure class="thfig"><span class="swipe">↔ 좌우로 밀어서 보기</span>${b.fig}</figure>`:""}${b.table?`<div class="tablewrap"><table class="ptable thtable"><tr>${b.table.head.map((x,i)=>`<th${b.table.colw&&b.table.colw[i]?` style="width:${b.table.colw[i]}"`:""}>${esc(x)}</th>`).join("")}</tr>${b.table.rows.map(r=>{ const sh = r[0]===null; return `<tr>${r.map((c,i)=> c===null ? "" : `<td data-label="${esc(b.table.head[i])}"${(c&&c.rs)?` rowspan="${c.rs}"`:""} class="${[sh&&r.slice(0,i).every(x=>x===null)?"sh":"", (c&&c.cls)||""].join(" ").trim()}">${cell(cv(c), b.base||tb, !!b.base)}</td>`).join("")}</tr>`; }).join("")}</table></div>`:""}`))}
       ${th.plant?`<div class="p" style="margin-top:12px"><b>플랜트</b>${linkLaws(th.plant, tb)}</div>`:""}
       <h3 class="cat">관련 조문</h3>
       <div class="quick">${(th.laws||[]).map(l=>`<a class="law" target="_blank" rel="noopener" href="${lawUrl(l[0],l[1])}" title="${esc(l[0])}">📖 ${esc(l[2]||l[0])}${l[1]?" · "+esc(l[1]):""}</a>${badges(l[0])}`).join("")}
@@ -728,15 +739,19 @@ function renderTheme(){
 
 /* ---------- 규모 검토 ---------- */
 let SC = Object.assign({}, window.SCALE_DEFAULT||{}, lsGet("steelLawHelper.scale")||{}), SCG = "전체";
-function scSet(t){ const k=t.dataset.sc; SC[k] = t.type==="checkbox" ? t.checked : t.value; lsSet("steelLawHelper.scale", SC); if (t.type==="checkbox"){ const lb=t.closest(".chip"); if (lb) lb.classList.toggle("on", t.checked); } scUpdate(); }
+function scSet(t){ const k=t.dataset.sc; SC[k] = t.type==="checkbox" ? t.checked : t.value; lsSet("steelLawHelper.scale", SC); if (t.type==="checkbox"){ const lb=t.closest(".chip"); if (lb) lb.classList.toggle("on", t.checked); } if (k==="wk") renderScale(); else scUpdate(); }
 function renderScale(){
-  if (!window.SCALE_CHECK){ $("#view").innerHTML = `<div class="empty">규모 검토 데이터가 없습니다.</div>`; return; }
+  if (!window.SCALE_CHECK){ $("#view").innerHTML = `<div class="empty">체크리스트 데이터가 없습니다.</div>`; return; }
+  const chip = f => `<label class="chip${SC[f[0]]?" on":""}"><input type="checkbox" class="scin" data-sc="${f[0]}"${SC[f[0]]?" checked":""}>${esc(f[1])}</label>`;
+  const WK = window.SCALE_WORKS, mf = (window.SCALE_MODE_FIELDS||{})[SC.wk || (WK||[])[0]];
   const num = (k,lab,ph) => `<label class="scf">${lab}<input class="scin" data-sc="${k}" type="number" inputmode="decimal" min="0" step="any" value="${esc(SC[k]==null?"":SC[k])}" placeholder="${esc(ph||"")}"></label>`;
   const sel = (k,lab,opts) => `<label class="scf">${lab}<select class="scin" data-sc="${k}">${opts.map(o=>`<option${SC[k]===o?" selected":""}>${o}</option>`).join("")}</select></label>`;
-  $("#view").innerHTML = `<div class="shead"><div><h2>규모 검토</h2><p>용도와 규모를 넣으면 검토할 인허가·법규를 키워드와 짧은 설명으로 보여줍니다. 자세한 기준은 각 항목의 <b>테마 →</b>에서 확인하세요.</p></div><button class="btn" data-act="scReset">↺ 예시값으로</button></div>
-    <div class="panel"><div class="scgrid">${sel("use","용도",window.SCALE_USES||["공장","창고","업무시설(사무동)"])}${sel("rg","지역",["포항","광양","기타"])}${num("w","폭 (m)")}${num("l","길이 (m)")}${num("h","높이 (m)")}${num("fl","지상 층수")}${num("bf","지하 층수")}${num("ga","연면적 (㎡)","비우면 폭×길이×층수")}${num("span","최대 기둥 간격 (m)","비우면 폭")}${num("cost","총공사비 (억 원)","미정이면 비움")}</div>
+  const fld = x => x.t==="sel" ? sel(x.k, x.lab, x.opts) : num(x.k, x.lab, x.ph);
+  $("#view").innerHTML = `<div class="shead"><div><h2>체크리스트</h2><p>공사 구분(신설·대수선·철거)과 용도·규모를 넣으면 검토할 인허가·법규를 키워드와 짧은 설명으로 보여줍니다. 자세한 기준은 각 항목의 <b>테마 →</b>에서 확인하세요.</p></div><button class="btn" data-act="scReset">↺ 예시값으로</button></div>
+    <div class="panel"><div class="scgrid">${WK?sel("wk","공사 구분",WK):""}${sel("use","용도",window.SCALE_USES||["공장","창고","업무시설(사무동)"])}${sel("rg","지역",["포항","광양","기타"])}${num("w","폭 (m)")}${num("l","길이 (m)")}${num("h","높이 (m)")}${num("fl","지상 층수")}${num("bf","지하 층수")}${num("ga","연면적 (㎡)","비우면 폭×길이×층수")}${num("span","최대 기둥 간격 (m)","비우면 폭")}${num("cost","총공사비 (억 원)","미정이면 비움")}</div>
+    ${mf?`<div class="scmode"><b>${esc(mf.title||"")}</b>${(mf.fields||[]).length?`<div class="scgrid">${mf.fields.map(fld).join("")}</div>`:""}${(mf.flags||[]).length?`<div class="frow">${mf.flags.map(chip).join("")}</div>`:""}${mf.note?`<p class="small" style="margin:8px 0 0">${linkLaws(mf.note,"건축법")}</p>`:""}</div>`:""}
     <div class="scsum" id="scSum" aria-live="polite"></div>
-    <div class="frow">${(window.SCALE_FLAGS||[]).map(f=>`<label class="chip${SC[f[0]]?" on":""}"><input type="checkbox" class="scin" data-sc="${f[0]}"${SC[f[0]]?" checked":""}>${esc(f[1])}</label>`).join("")}</div>
+    <div class="frow">${(window.SCALE_FLAGS||[]).map(chip).join("")}</div>
     </div>
     <div id="scRes"></div>
     <p class="small" style="margin-top:14px">규모만으로 간단히 판정한 참고 목록입니다. 용도·위치·세부 조건에 따라 달라지므로 테마별 법규, 📖 현행 원문, 조례로 최종 확인하세요.</p>`;
