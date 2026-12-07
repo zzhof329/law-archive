@@ -379,6 +379,7 @@ a.lawref:hover{text-decoration-color:var(--link)}
 <script src="data/site19.js"></script>
 <script src="data/site20.js"></script>
 <script src="data/site21.js"></script>
+<script src="data/site22.js"></script>
 <script src="data/background.js"></script>
 <script src="data/status.js"></script>
 <script>
@@ -716,6 +717,9 @@ function renderTheme(){
   if (!TH.length){ $("#view").innerHTML = `<div class="empty">테마 데이터가 없습니다.</div>`; return; }
   const th = TH.find(x=>x.key===themeKey) || TH[0]; themeKey = th.key; const tb = th.base || lawRoot((th.laws && th.laws[0] && th.laws[0][0]) || ""); const cell = (c, b, ok) => linkLaws(c, b, ok).replace(/\n/g, "<br>");
   const rel = allItems().filter(it => (th.match||[]).some(m => it.law===m[0] && (m.length<2 || (it.jo||"")===m[1])));
+  /* 블록 HTML (아카이브29: top 블록은 개념도 자리에, cap은 그림 설명) */
+  const BH = b=>`<h3 class="cat"><span>${linkLaws(b.title||"", b.base||tb)}</span></h3>${b.note?`<p class="small" style="margin:0 0 6px">${linkLaws(b.note, b.base||tb)}</p>`:""}${b.fig?`<figure class="thfig"><span class="swipe">↔ 좌우로 밀어서 보기</span>${b.fig}${b.cap?`<figcaption>${esc(b.cap)} · 이해를 돕기 위한 개념도이며, 수치는 아래 기준과 원문으로 확인하세요.</figcaption>`:""}</figure>`:""}${b.table?`<div class="tablewrap"><table class="ptable thtable"><tr>${b.table.head.map((x,i)=>`<th${b.table.colw&&b.table.colw[i]?` style="width:${b.table.colw[i]}"`:""}>${esc(x)}</th>`).join("")}</tr>${b.table.rows.map(r=>{ const sh = r[0]===null; return `<tr>${r.map((c,i)=> c===null ? "" : `<td data-label="${esc(b.table.head[i])}"${(c&&c.rs)?` rowspan="${c.rs}"`:""} class="${[sh&&r.slice(0,i).every(x=>x===null)?"sh":"", (c&&c.cls)||""].join(" ").trim()}">${cell(cv(c), b.base||tb, !!b.base)}</td>`).join("")}</tr>`; }).join("")}</table></div>`:""}`;
+  const BT = (th.blocks||[]).filter(b=>b.top), BL = (th.blocks||[]).filter(b=>!b.top);
   let h = `<div class="shead"><div><h2>테마별 법규</h2><p>건축법 주요 주제별로 핵심 기준, 관련 조문, 관련 체크 항목을 모았습니다.</p></div></div>
     <input id="themeQ" type="search" placeholder="모든 테마에서 찾기 (예: 보행거리, 안전관리자, 무창층)" value="${esc(themeQ)}" aria-label="테마 검색" autocomplete="off" style="margin-top:12px"><div id="themeRes" class="sres">${searchHtml(themeQ,"theme")}</div>
     <div id="themeBody"${themeQ.trim()?" hidden":""}>
@@ -724,9 +728,10 @@ function renderTheme(){
       <h2>${th.icon||""} ${esc(th.name)}</h2>
       <p class="lead">${linkLaws(th.lead||"", tb)}</p>
       ${th.fig?`<figure class="thfig"><span class="swipe">↔ 좌우로 밀어서 보기</span>${th.fig.svg}<figcaption>${esc(th.fig.cap||"")} · 이해를 돕기 위한 개념도이며, 수치는 아래 기준과 원문으로 확인하세요.</figcaption></figure>`:""}
+      ${BT.length?bpair(BT, BT.map(BH)):""}
       <dl class="rules">${(th.rules||[]).map(r=>`<dt>${esc(r.h)}</dt><dd>${linkLaws(r.t, tb)}</dd>`).join("")}</dl>
       ${th.table?`<div class="tablewrap"><table class="ptable thtable"><tr>${th.table.head.map((x,i)=>`<th${th.table.colw&&th.table.colw[i]?` style="width:${th.table.colw[i]}"`:""}>${esc(x)}</th>`).join("")}</tr>${th.table.rows.map(r=>`<tr>${r.map((c,i)=>`<td data-label="${esc(th.table.head[i])}">${cell(c, tb)}</td>`).join("")}</tr>`).join("")}</table></div>`:""}
-      ${bpair(th.blocks||[], (th.blocks||[]).map(b=>`<h3 class="cat"><span>${linkLaws(b.title||"", b.base||tb)}</span></h3>${b.note?`<p class="small" style="margin:0 0 6px">${linkLaws(b.note, b.base||tb)}</p>`:""}${b.fig?`<figure class="thfig"><span class="swipe">↔ 좌우로 밀어서 보기</span>${b.fig}</figure>`:""}${b.table?`<div class="tablewrap"><table class="ptable thtable"><tr>${b.table.head.map((x,i)=>`<th${b.table.colw&&b.table.colw[i]?` style="width:${b.table.colw[i]}"`:""}>${esc(x)}</th>`).join("")}</tr>${b.table.rows.map(r=>{ const sh = r[0]===null; return `<tr>${r.map((c,i)=> c===null ? "" : `<td data-label="${esc(b.table.head[i])}"${(c&&c.rs)?` rowspan="${c.rs}"`:""} class="${[sh&&r.slice(0,i).every(x=>x===null)?"sh":"", (c&&c.cls)||""].join(" ").trim()}">${cell(cv(c), b.base||tb, !!b.base)}</td>`).join("")}</tr>`; }).join("")}</table></div>`:""}`))}
+      ${bpair(BL, BL.map(BH))}
       ${th.plant?`<div class="p" style="margin-top:12px"><b>플랜트</b>${linkLaws(th.plant, tb)}</div>`:""}
       <h3 class="cat">관련 조문</h3>
       <div class="quick">${(th.laws||[]).map(l=>`<a class="law" target="_blank" rel="noopener" href="${lawUrl(l[0],l[1])}" title="${esc(l[0])}">📖 ${esc(l[2]||l[0])}${l[1]?" · "+esc(l[1]):""}</a>${badges(l[0])}`).join("")}
