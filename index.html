@@ -312,6 +312,11 @@ mark{background:rgba(255,190,0,.38);color:inherit;border-radius:2px;padding:0 1p
 .pfc .yn{font-weight:700;font-size:13px}
 .pfc .nt{fill:var(--sub);font-size:13px;text-anchor:start}
 .pfc-sw{display:none;text-align:center;margin:4px 0 0}
+.pnote{margin:8px 0 0;font-size:14px;line-height:1.65;color:var(--ink);background:var(--surface2);border-radius:8px;padding:10px 13px}
+.rt{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:1px 7px;margin-right:4px;white-space:nowrap}
+.rt.t-의제{color:var(--ok);background:var(--okbg)}
+.rt.t-동의,.rt.t-확인{color:var(--chk);background:var(--chkbg)}
+.rt.t-제출,.rt.t-별도{color:var(--accent);background:var(--accent-soft)}
 @media (max-width:800px){ .pfc-sw{display:block} }
 .pstep .pno{font-family:var(--f-mono);font-size:11.5px;color:var(--sub);letter-spacing:.04em}
 .pstep b{font-family:var(--f-display);font-size:15.5px}
@@ -689,7 +694,10 @@ function renderPermit(){
       h += `<h4 class="psubh">${esc(ph.label)} <span>${esc(ph.sub||"")}</span></h4><div class="pflow">${m.map(s=>card(s, s.no||("STEP "+(++n)))).join("")}${o.map(s=>card(s,"필요 시", s.when?`<span class="pwhen">언제: ${esc(s.when)}</span>`:"")).join("")}</div>`; });
     h += `<p class="small" style="margin-top:10px">각 꼭지는 위 메뉴에서 바로 볼 수 있습니다.</p>`;
   }
-  else if (permitSec==="parallel") h += tbl(["구분","대상","기간","언제까지","근거"], D.parallel.map(x=>[x.name,x.target,x.time,x.when,x.law]), {nw:[0,2,3], link:[4]});
+  else if (permitSec==="parallel"){
+    h += `<h4 class="psubh">따로 받는 심의·허가 <span>대상일 때 건축허가 전후로 별도 진행</span></h4>` + tbl(["구분","대상","기간","언제까지","근거"], D.parallel.map(x=>[x.name,x.target,x.time,x.when,x.law]), {nw:[0,2,3], link:[4]});
+    if (D.review && D.review.length) h += `<h4 class="psubh" style="margin-top:26px">건축허가 때 관련 부서 검토 <span>의제·동의·확인 사항</span></h4>${D.reviewNote?`<p class="pnote">${linkLaws(D.reviewNote)}</p>`:""}<div class="plegend"><span><b class="rt t-의제">의제</b>건축허가로 다른 법의 허가·신고를 받은 것으로 봄</span><span><b class="rt t-동의">동의</b><b class="rt t-확인">확인</b>허가 전에 받는 동의·확인</span><span><b class="rt t-제출">제출</b><b class="rt t-별도">별도</b>함께 내거나 따로 진행</span></div>` + tbl(["구분","담당","검토 내용","근거"], D.review.map(x=>[x.type,x.dept,x.check,x.law]), {nw:[0], link:[3]}).replace(/<td data-label="구분" class="nw">([^<]+)<\/td>/g, (m,v)=>`<td data-label="구분" class="nw"><b class="rt t-${v}">${v}</b></td>`);
+  }
   else if (permitSec==="depts") h += (D.deptNote?`<p class="small" style="margin:0 0 8px">${esc(D.deptNote)}</p>`:"") + tbl(["기관","담당 부서","검토 내용","준비 서류"], D.depts.map(x=>[x.org||"-",x.dept,x.check,x.docs]), {nw:[0]});
   else if (permitSec==="docs") h += tbl(["단계","협의 부서","서류","내용"], D.docs.map(x=>[x.stage,x.dept,x.doc,x.note]), {nw:[0], link:[3]});
   else if (permitSec==="struct") h += tbl(["업무","서류","내용"], D.struct.map(x=>[x.step,x.doc,x.note]), {nw:[0], link:[2]});
