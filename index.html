@@ -294,6 +294,25 @@ mark{background:rgba(255,190,0,.38);color:inherit;border-radius:2px;padding:0 1p
 .psubh span{margin-left:8px;font-weight:400;font-size:12.5px;color:var(--sub)}
 .pstep .pneed{margin-top:auto;align-self:flex-start;font-size:12px;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:1px 7px}
 .pstep .pwhen{margin-top:auto;font-size:12.5px;font-weight:600;color:var(--ink);background:var(--surface2);border-radius:4px;padding:3px 8px}
+.pfc{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:10px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pfc svg{display:block;width:100%;height:auto;min-width:760px}
+.pfc .ph{fill:var(--surface2);stroke:var(--line)}
+.pfc .bx{fill:var(--surface);stroke:var(--link);stroke-width:1.6}
+.pfc .bx.ok{fill:var(--okbg);stroke:var(--ok);stroke-width:2.6}
+.pfc .bx.opt{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.8;stroke-dasharray:7 4}
+.pfc .ln{fill:none;stroke:var(--ink);stroke-width:1.6}
+.pfc .ln.d{stroke:var(--accent);stroke-dasharray:7 4}
+.pfc .ar{fill:var(--ink)} .pfc .ar2{fill:var(--accent)}
+.pfc text{fill:var(--ink);font-size:14px;text-anchor:middle;font-family:var(--f-body)}
+.pfc .b{font-weight:700;font-size:15px}
+.pfc .s{fill:var(--sub);font-size:13px}
+.pfc .h{font-weight:700;font-size:16px;text-anchor:start;font-family:var(--f-display)}
+.pfc .hs{fill:var(--sub);font-size:13px;text-anchor:start}
+.pfc .lb{fill:var(--accent);font-weight:700;font-size:13px}
+.pfc .yn{font-weight:700;font-size:13px}
+.pfc .nt{fill:var(--sub);font-size:13px;text-anchor:start}
+.pfc-sw{display:none;text-align:center;margin:4px 0 0}
+@media (max-width:800px){ .pfc-sw{display:block} }
 .pstep .pno{font-family:var(--f-mono);font-size:11.5px;color:var(--sub);letter-spacing:.04em}
 .pstep b{font-family:var(--f-display);font-size:15.5px}
 .pstep .ptime{align-self:flex-start;font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:1px 7px}
@@ -661,14 +680,13 @@ function renderPermit(){
   if (permitSec==="flow"){
     const F = D.flow||[], nm = s => s.name.replace(/\s*\(필요 시\)\s*$/,"");
     const card = (s,no,extra) => `<div class="pstep${s.kind?" "+s.kind:""}"><span class="pno">${no}</span><b>${esc(nm(s))}</b>${s.time?`<span class="ptime">${esc(s.time)}</span>`:""}<p>${esc(s.desc||"")}</p>${extra||""}</div>`;
-    const main = F.filter(s=>s.kind!=="opt"), opt = F.filter(s=>s.kind==="opt");
-    const near = (s,d) => { let i=F.indexOf(s)+d; while(F[i]&&F[i].kind==="opt") i+=d; return F[i]; };
-    const before = m => { const r=[]; let i=F.indexOf(m)-1; while(F[i]&&F[i].kind==="opt"){ r.unshift(F[i]); i--; } return r; };
-    h += `<div class="plegend"><span><i class="lg"></i>기본 단계</span><span><i class="lg done"></i>허가·승인을 받는 시점</span><span><i class="lg opt"></i>필요 시 진행 (대상일 때만)</span></div>
-    <h4 class="psubh">기본 흐름 <span>모든 건축허가 건이 거치는 순서</span></h4>
-    <div class="pflow pmain">${main.map((s,i)=>card(s, s.no||("STEP "+(i+1)), before(s).map(o=>`<span class="pneed">대상이면 이 단계 전에: ${esc(nm(o))}</span>`).join(""))).join("")}</div>`;
-    if (opt.length) h += `<h4 class="psubh">필요 시 진행 <span>대상 건축물일 때만 기본 흐름 사이에 끼워 넣는 단계</span></h4>
-    <div class="pflow">${opt.map(s=>{ const a=near(s,-1), b=near(s,1), auto=(a?`STEP ${main.indexOf(a)+1} ${nm(a)} 후`:"")+(a&&b?" ~ ":"")+(b?`STEP ${main.indexOf(b)+1} ${nm(b)} 전`:""); return card(s, "필요 시", `<span class="pwhen">언제: ${esc(s.when||auto)}</span>`); }).join("")}</div>`;
+    const PH = D.phases || [{key:"eng",label:"엔지니어링 단계"},{key:"con",label:"시공 단계"}];
+    h += `<div class="plegend"><span><i class="lg"></i>기본 단계</span><span><i class="lg done"></i>허가·승인을 받는 시점</span><span><i class="lg opt"></i>필요 시 진행 (대상일 때만)</span></div>`;
+    if (D.flowChart) h += `<div class="pfc">${D.flowChart}</div><p class="small pfc-sw">← 옆으로 밀어서 보세요 →</p>`;
+    let n = 0;
+    PH.forEach(ph => { const L = F.filter(s=>(s.phase||"eng")===ph.key); if (!L.length) return;
+      const m = L.filter(s=>s.kind!=="opt"), o = L.filter(s=>s.kind==="opt");
+      h += `<h4 class="psubh">${esc(ph.label)} <span>${esc(ph.sub||"")}</span></h4><div class="pflow">${m.map(s=>card(s, s.no||("STEP "+(++n)))).join("")}${o.map(s=>card(s,"필요 시", s.when?`<span class="pwhen">언제: ${esc(s.when)}</span>`:"")).join("")}</div>`; });
     h += `<p class="small" style="margin-top:10px">각 꼭지는 위 메뉴에서 바로 볼 수 있습니다.</p>`;
   }
   else if (permitSec==="parallel") h += tbl(["구분","대상","기간","언제까지","근거"], D.parallel.map(x=>[x.name,x.target,x.time,x.when,x.law]), {nw:[0,2,3], link:[4]});

@@ -7,21 +7,55 @@
 (function(){
 window.PERMIT = {
   lead: "제철소 건축 인허가의 전체 흐름과 협의 부서, 준비 서류입니다. 단계별 체크리스트와 함께 보세요.",
+  phases: [
+    { key:"eng", label:"엔지니어링 단계", sub:"설계·인허가 — 건축허가까지" },
+    { key:"con", label:"시공 단계", sub:"착공신고부터 사용승인까지" }
+  ],
+  flowChart: `<svg viewBox="0 0 1000 480" role="img" aria-label="건축 인허가 업무 흐름도">
+<defs><marker id="pfa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="ar" d="M0,0 L10,5 L0,10 z"/></marker><marker id="pfb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="ar2" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="ph" x="8" y="8" width="984" height="300" rx="10"/><text class="h" x="22" y="34">엔지니어링 단계</text><text class="hs" x="150" y="34">설계·인허가 — 건축허가까지</text>
+<rect class="ph" x="8" y="328" width="984" height="144" rx="10"/><text class="h" x="22" y="354">시공 단계</text><text class="hs" x="105" y="354">착공신고부터 사용승인까지</text>
+<rect class="bx" x="20" y="60" width="128" height="70" rx="6"/><text class="b" x="84" y="91">사전 검토</text><text class="s" x="84" y="113">계획단계</text>
+<rect class="bx" x="178" y="60" width="128" height="70" rx="6"/><text class="b" x="242" y="91">인허가 도서 작성</text><text class="s" x="242" y="113">약 1주</text>
+<rect class="bx" x="336" y="60" width="128" height="70" rx="6"/><text class="b" x="400" y="82">시청·관련 부서</text><text class="b" x="400" y="101">사전협의</text><text class="s" x="400" y="120">약 1주</text>
+<rect class="bx" x="494" y="60" width="128" height="70" rx="6"/><text class="b" x="558" y="91">세움터 접수</text><text class="s" x="558" y="113">건축허가 신청</text>
+<rect class="bx" x="652" y="60" width="128" height="70" rx="6"/><text class="b" x="716" y="91">관련 부서 검토</text><text class="s" x="716" y="113">2~3주</text>
+<rect class="bx ok" x="838" y="60" width="128" height="70" rx="6"/><text class="b" x="902" y="91">건축허가</text><text class="s" x="902" y="113">허가일</text>
+<path class="ln" d="M148,95 H176" marker-end="url(#pfa)"/><path class="ln" d="M306,95 H334" marker-end="url(#pfa)"/><path class="ln" d="M464,95 H492" marker-end="url(#pfa)"/><path class="ln" d="M622,95 H650" marker-end="url(#pfa)"/><path class="ln" d="M780,95 H836" marker-end="url(#pfa)"/>
+<text class="yn" x="809" y="86">YES</text>
+<rect class="bx" x="652" y="165" width="128" height="50" rx="6"/><text class="b" x="716" y="186">세움터 보완 접수</text><text class="s" x="716" y="206">보완 요청 시</text>
+<path class="ln" d="M809,95 V190 H782" marker-end="url(#pfa)"/><text class="yn" x="826" y="150">NO</text>
+<path class="ln" d="M716,165 V132" marker-end="url(#pfa)"/>
+<path class="ln" d="M242,130 V265"/>
+<path class="ln" d="M242,190 H334" marker-end="url(#pfa)"/><text class="lb" x="288" y="182">필요 시</text>
+<path class="ln" d="M242,265 H334" marker-end="url(#pfa)"/><text class="lb" x="288" y="257">필요 시</text>
+<rect class="bx opt" x="336" y="160" width="128" height="60" rx="6"/><text class="b" x="400" y="186">경관심의</text><text class="s" x="400" y="207">6~10주</text>
+<rect class="bx opt" x="336" y="235" width="128" height="60" rx="6"/><text class="b" x="400" y="261">특수구조 구조심의</text><text class="s" x="400" y="282">6~10주</text>
+<path class="ln" d="M464,190 H558 V132" marker-end="url(#pfa)"/><text class="nt" x="566" y="182">접수 전 완료</text>
+<path class="ln d" d="M464,265 H902 V132" marker-end="url(#pfb)"/><text class="lb" x="690" y="286">보통 허가 전에 완료 · 심의 중이면 조건부 허가 가능</text>
+<path class="ln" d="M966,95 H980 V318 H84 V368" marker-end="url(#pfa)"/>
+<rect class="bx" x="20" y="370" width="128" height="70" rx="6"/><text class="b" x="84" y="401">착공신고</text><text class="s" x="84" y="423">착공 전</text>
+<rect class="bx" x="178" y="370" width="128" height="70" rx="6"/><text class="b" x="242" y="401">공사·감리</text><text class="s" x="242" y="423">시공 중</text>
+<rect class="bx ok" x="336" y="370" width="128" height="70" rx="6"/><text class="b" x="400" y="401">사용승인</text><text class="s" x="400" y="423">준공 후</text>
+<path class="ln" d="M148,405 H176" marker-end="url(#pfa)"/><path class="ln" d="M306,405 H334" marker-end="url(#pfa)"/>
+<text class="nt" x="494" y="398">착공신고 때 구조심의 결과·지반조사 보고서·감리계약·</text><text class="nt" x="494" y="420">유해위험방지계획서 제출, 사용승인 때 소방 완공검사·감리완료보고</text>
+</svg>`,
   flow: [
-    { name:"사전 검토", time:"계획단계", desc:"용도지역·산업단지 관리기본계획 확인, 경관·특수구조·환경 등 심의·평가 대상 판정, 기존 건축물대장·허가면적 확인." },
-    { name:"인허가 도서 작성", time:"약 1주", desc:"기본도·구조도·토목기초도, 구적표, 블록배치도, 허가면적현황, 각 부서 협의 서류(아래 표)." },
-    { name:"시청·관련 부서 사전협의", time:"약 1주", desc:"설계도서 법규 검토와 오류 점검, 허가 담당자와 신청 건 사전협의. 소방서에는 소방 설계자료 전달." },
-    { name:"경관심의 (필요 시)", kind:"opt", time:"6~10주", when:"세움터 접수(건축허가 신청) 전까지 완료", desc:"건축허가 접수 전에 심의를 마쳐야 합니다. 약 2개월 1회 개최." },
-    { name:"세움터 접수", time:"접수일", desc:"설계도서 등록·표준파일 변환·자격자 서명, 의제협의(에너지·비행안전·소방·정보통신·장애인편의) 신청 후 민원 신청." },
-    { name:"관련 부서 검토·보완", time:"2~3주", desc:"건축과·소방서·정보통신·장애인편의·산업단지공단·환경·안전보건공단 검토. 보완 요청 시 세움터에서 보완 접수." },
-    { name:"건축허가", kind:"done", time:"허가일", desc:"허가필증·협의결과 내려받아 발주처·시공사 전달, 등록면허세 납부." },
-    { name:"특수구조 구조심의 (필요 시)", kind:"opt", time:"6~10주", when:"건축허가와 병행 가능, 착공신고 전까지 완료", desc:"경간 20m 이상 등 특수구조 건축물은 착공신고 전까지 지방건축위원회 구조심의. 허가와 병행 가능." },
-    { name:"착공신고", time:"착공 전", desc:"구조심의 결과 반영, 지반조사 보고서, 감리계약, 유해위험방지계획서 등 착공 서류." },
-    { name:"사용승인", kind:"done", time:"준공 후", desc:"감리완료보고, 소방 완공검사, 인허가 서류를 감리자에게 전달, 건축물대장 정리와 공장등록 변경." }
+    { phase:"eng", name:"사전 검토", time:"계획단계", desc:"용도지역·산업단지 관리기본계획 확인, 경관·특수구조·환경 등 심의·평가 대상 판정, 기존 건축물대장·허가면적 확인." },
+    { phase:"eng", name:"인허가 도서 작성", time:"약 1주", desc:"기본도·구조도·토목기초도, 구적표, 블록배치도, 허가면적현황, 각 부서 협의 서류(아래 표)." },
+    { phase:"eng", name:"시청·관련 부서 사전협의", time:"약 1주", desc:"설계도서 법규 검토와 오류 점검, 허가 담당자와 신청 건 사전협의. 소방서에는 소방 설계자료 전달." },
+    { phase:"eng", name:"세움터 접수", time:"건축허가 신청", desc:"설계도서 등록·표준파일 변환·자격자 서명, 의제협의(에너지·비행안전·소방·정보통신·장애인편의) 신청 후 민원 신청." },
+    { phase:"eng", name:"관련 부서 검토·보완", time:"2~3주", desc:"건축과(건축법)·소방서(기계·전기소방)·정보통신·장애인편의·산업단지공단·환경(오폐수)·안전보건공단(유해위험방지계획 대상 확인, 철거 포함 시 해체계획)·개발행위허가 검토. 보완 요청 시 세움터에서 보완 접수." },
+    { phase:"eng", name:"건축허가", kind:"done", time:"허가일", desc:"허가필증·협의결과 내려받아 발주처·시공사 전달, 등록면허세 납부." },
+    { phase:"eng", name:"경관심의 (필요 시)", kind:"opt", time:"6~10주", when:"도서 작성 후, 세움터 접수(건축허가 신청) 전까지 완료", desc:"대상 건축물은 건축허가 접수 전에 심의를 마쳐야 합니다. 약 2개월 1회 개최." },
+    { phase:"eng", name:"특수구조 구조심의 (필요 시)", kind:"opt", time:"6~10주", when:"도서 작성 후, 보통 건축허가 전에 완료", desc:"경간 20m 이상 등 특수구조 건축물은 지방건축위원회 구조심의. 실무는 건축허가 전에 받고, 심의가 끝나지 않았으면 조건부 허가도 가능. 법정 기한은 착공신고 전(시행령 제6조의3)." },
+    { phase:"con", name:"착공신고", time:"착공 전", desc:"구조심의 결과 반영, 지반조사 보고서, 감리계약, 유해위험방지계획서 등 착공 서류." },
+    { phase:"con", name:"공사·감리", time:"시공 중", desc:"공사감리자가 설계도서대로 시공되는지 확인하고 감리보고. 설계가 바뀌면 허가·신고 사항 변경." },
+    { phase:"con", name:"사용승인", kind:"done", time:"준공 후", desc:"감리완료보고, 소방 완공검사, 인허가 서류를 감리자에게 전달, 건축물대장 정리와 공장등록 변경." }
   ],
   parallel: [
     { name:"경관심의", target:"광양: 공업지역 연면적 5천㎡ 이상(산단 1만㎡ 이상) 신축·별동 증축, 면적·높이 30% 이상 증축 / 포항: 시 경관 조례 확인", time:"6~10주", when:"건축허가 접수 전", law:"경관법 제28조, 시 경관 조례" },
-    { name:"특수구조 구조심의", target:"보·차양 3m 이상 돌출, 기둥 간 거리 20m 이상, 고시 구조(PEB·스페이스프레임 등)", time:"6~10주 (신청 후 15일 이내 상정)", when:"착공신고 전", law:"건축법 시행령 제2조 제18호, 제6조의3" },
+    { name:"특수구조 구조심의", target:"보·차양 3m 이상 돌출, 기둥 간 거리 20m 이상, 고시 구조(PEB·스페이스프레임 등)", time:"6~10주 (신청 후 15일 이내 상정)", when:"보통 건축허가 전 (법정 기한: 착공신고 전)", law:"건축법 시행령 제2조 제18호, 제6조의3" },
     { name:"개발행위허가 (공작물 설치)", target:"공작물 설치·토지형질변경 등 (경미한 행위 제외, 시 도시계획 조례)", time:"허가와 함께", when:"건축허가 시 의제 또는 별도", law:"국토계획법 제56조" },
     { name:"유해위험방지계획서 대상 확인", target:"제조업 등 유해위험방지계획서 제출 대상 여부를 안전보건공단에 확인 (해체 공사 포함 시 해체계획 포함)", time:"허가와 함께", when:"건축허가 접수 시", law:"산업안전보건법 제42조" }
   ],
@@ -54,7 +88,7 @@ window.PERMIT = {
     { title:"외벽 마감 교체가 대수선이 아닌 경우", body:"외벽 마감재를 벽면적 30㎡ 이상 수선·변경하면 대수선(시행령 제3조의2 제9호)이지만, 여기서 마감재는 건축법 제52조 제2항의 마감재입니다. 이 조항은 2009.12.29. 신설되고 부칙상 시행(2010.12.30.) 후 최초로 건축허가·신고를 한 건축물부터 적용되므로, 그 전에 허가받은 건축물(예: 2005년 사용승인)의 외벽 패널 덧대기·교체는 대수선에 해당하지 않는 것으로 판단된 사례가 있습니다(국토교통부 민원회신 2021.3.15., LH 그린리모델링 질의답변).", law:"건축법 시행령 제3조의2 제9호, 법 제52조 제2항, 부칙<법률 제9858호> — 회신은 해당 질의에 한하므로 허가권자에게 최초 허가일 자료로 확인. 새 마감재는 현행 기준(준불연 등)으로 선정 권장." },
     { title:"포항 제철소는 신축도 증축으로 접수", body:"대지가 하나라 신축 건물도 증축으로, 소규모도 허가로 접수하는 경우가 많습니다. 블록배치도와 허가면적현황(누계)은 건마다 갱신해 두세요." },
     { title:"보완완료는 공무원이", body:"세움터 보완 횟수에 제한이 있으니 보완 서류만 등록하고 '보완완료'는 담당 공무원이 처리하도록 둡니다." },
-    { title:"구조심의는 허가와 병행", body:"특수구조 구조심의는 착공신고 전까지 받으면 되므로 허가 접수와 함께 준비하면 일정이 줄어듭니다. 심의 결과는 착공신고 때 반영합니다." },
+    { title:"구조심의는 허가 전에", body:"특수구조 구조심의의 법정 기한은 착공신고 전이지만, 실무에서는 도서 작성 후 건축허가 전에 받습니다. 허가 때까지 심의가 끝나지 않으면 조건부 허가가 가능하고, 심의 결과는 착공신고 때 반영합니다." },
     { title:"에너지절약계획서 판단", body:"냉방·난방 설비를 모두 설치하지 않는 공장 등은 제출 제외입니다. 실무상 포항은 거실이 있는 건축물, 광양은 냉난방하는 건축물 기준으로 요구하는 경우가 있어 사전협의 때 확인하세요." }
   ]
 };
