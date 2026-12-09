@@ -285,6 +285,15 @@ mark{background:rgba(255,190,0,.38);color:inherit;border-radius:2px;padding:0 1p
 .pstep{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--steel);border-radius:10px;padding:12px 13px;display:flex;flex-direction:column;gap:4px}
 .pstep.opt{border-top-color:var(--accent);border-style:dashed;border-top-style:solid}
 .pstep.done{border-top-color:var(--ok)}
+.plegend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:13px;color:var(--sub)}
+.plegend span{display:inline-flex;align-items:center;gap:6px}
+.plegend .lg{display:inline-block;width:22px;height:12px;border:1px solid var(--line);border-top:3px solid var(--steel);border-radius:3px;background:var(--surface)}
+.plegend .lg.done{border-top-color:var(--ok)}
+.plegend .lg.opt{border-top-color:var(--accent);border-style:dashed;border-top-style:solid}
+.psubh{margin:18px 0 0;font-family:var(--f-display);font-size:15px}
+.psubh span{margin-left:8px;font-weight:400;font-size:12.5px;color:var(--sub)}
+.pstep .pneed{margin-top:auto;align-self:flex-start;font-size:12px;color:var(--accent);border:1px dashed var(--accent);border-radius:4px;padding:1px 7px}
+.pstep .pwhen{margin-top:auto;font-size:12.5px;font-weight:600;color:var(--ink);background:var(--surface2);border-radius:4px;padding:3px 8px}
 .pstep .pno{font-family:var(--f-mono);font-size:11.5px;color:var(--sub);letter-spacing:.04em}
 .pstep b{font-family:var(--f-display);font-size:15.5px}
 .pstep .ptime{align-self:flex-start;font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:1px 7px}
@@ -649,8 +658,19 @@ function renderPermit(){
     <nav class="psub" aria-label="인허가 메뉴">${SECS.map(s=>`<button class="pchip ${permitSec===s[0]?"on":""}" data-psec="${s[0]}">${s[1]}${s[0]==="items"?` <span class="cnt">${D.items.length}</span>`:""}</button>`).join("")}</nav>`;
   const title = (SECS.find(s=>s[0]===permitSec)||[])[1] || "";
   h += `<h3 class="cat">${esc(title)}</h3>`;
-  if (permitSec==="flow") h += `<div class="pflow">${D.flow.map((s,i)=>`<div class="pstep${s.kind?" "+s.kind:""}"><span class="pno">${s.no||("STEP "+(i+1))}</span><b>${esc(s.name)}</b>${s.time?`<span class="ptime">${esc(s.time)}</span>`:""}<p>${esc(s.desc||"")}</p></div>`).join("")}</div>
-    <p class="small" style="margin-top:10px">점선 테두리는 대상일 때만 진행하는 단계입니다. 각 꼭지는 위 메뉴에서 바로 볼 수 있습니다.</p>`;
+  if (permitSec==="flow"){
+    const F = D.flow||[], nm = s => s.name.replace(/\s*\(필요 시\)\s*$/,"");
+    const card = (s,no,extra) => `<div class="pstep${s.kind?" "+s.kind:""}"><span class="pno">${no}</span><b>${esc(nm(s))}</b>${s.time?`<span class="ptime">${esc(s.time)}</span>`:""}<p>${esc(s.desc||"")}</p>${extra||""}</div>`;
+    const main = F.filter(s=>s.kind!=="opt"), opt = F.filter(s=>s.kind==="opt");
+    const near = (s,d) => { let i=F.indexOf(s)+d; while(F[i]&&F[i].kind==="opt") i+=d; return F[i]; };
+    const before = m => { const r=[]; let i=F.indexOf(m)-1; while(F[i]&&F[i].kind==="opt"){ r.unshift(F[i]); i--; } return r; };
+    h += `<div class="plegend"><span><i class="lg"></i>기본 단계</span><span><i class="lg done"></i>허가·승인을 받는 시점</span><span><i class="lg opt"></i>필요 시 진행 (대상일 때만)</span></div>
+    <h4 class="psubh">기본 흐름 <span>모든 건축허가 건이 거치는 순서</span></h4>
+    <div class="pflow pmain">${main.map((s,i)=>card(s, s.no||("STEP "+(i+1)), before(s).map(o=>`<span class="pneed">대상이면 이 단계 전에: ${esc(nm(o))}</span>`).join(""))).join("")}</div>`;
+    if (opt.length) h += `<h4 class="psubh">필요 시 진행 <span>대상 건축물일 때만 기본 흐름 사이에 끼워 넣는 단계</span></h4>
+    <div class="pflow">${opt.map(s=>{ const a=near(s,-1), b=near(s,1), auto=(a?`STEP ${main.indexOf(a)+1} ${nm(a)} 후`:"")+(a&&b?" ~ ":"")+(b?`STEP ${main.indexOf(b)+1} ${nm(b)} 전`:""); return card(s, "필요 시", `<span class="pwhen">언제: ${esc(s.when||auto)}</span>`); }).join("")}</div>`;
+    h += `<p class="small" style="margin-top:10px">각 꼭지는 위 메뉴에서 바로 볼 수 있습니다.</p>`;
+  }
   else if (permitSec==="parallel") h += tbl(["구분","대상","기간","언제까지","근거"], D.parallel.map(x=>[x.name,x.target,x.time,x.when,x.law]), {nw:[0,2,3], link:[4]});
   else if (permitSec==="depts") h += (D.deptNote?`<p class="small" style="margin:0 0 8px">${esc(D.deptNote)}</p>`:"") + tbl(["기관","담당 부서","검토 내용","준비 서류"], D.depts.map(x=>[x.org||"-",x.dept,x.check,x.docs]), {nw:[0]});
   else if (permitSec==="docs") h += tbl(["단계","협의 부서","서류","내용"], D.docs.map(x=>[x.stage,x.dept,x.doc,x.note]), {nw:[0], link:[3]});
