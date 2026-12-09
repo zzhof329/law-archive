@@ -19,7 +19,7 @@ window.PERMIT = {
 <rect class="bx" x="178" y="60" width="128" height="70" rx="6"/><text class="b" x="242" y="91">인허가 도서 작성</text><text class="s" x="242" y="113">약 1주</text>
 <rect class="bx" x="336" y="60" width="128" height="70" rx="6"/><text class="b" x="400" y="82">시청·관련 부서</text><text class="b" x="400" y="101">사전협의</text><text class="s" x="400" y="120">약 1주</text>
 <rect class="bx" x="494" y="60" width="128" height="70" rx="6"/><text class="b" x="558" y="91">세움터 접수</text><text class="s" x="558" y="113">건축허가 신청</text>
-<rect class="bx" x="652" y="60" width="128" height="70" rx="6"/><text class="b" x="716" y="91">관련 부서 검토</text><text class="s" x="716" y="113">2~3주</text>
+<g class="plink" data-psec="parallel" data-pgo="p-review"><title>병행 심의·협의 탭의 관련 부서 검토 표로 이동</title><rect class="bx" x="652" y="60" width="128" height="70" rx="6"/><text class="b" x="716" y="91">관련 부서 검토</text><text class="s" x="716" y="113">2~3주 · 표 보기 ↗</text></g>
 <rect class="bx ok" x="838" y="60" width="128" height="70" rx="6"/><text class="b" x="902" y="91">건축허가</text><text class="s" x="902" y="113">허가일</text>
 <path class="ln" d="M148,95 H176" marker-end="url(#pfa)"/><path class="ln" d="M306,95 H334" marker-end="url(#pfa)"/><path class="ln" d="M464,95 H492" marker-end="url(#pfa)"/><path class="ln" d="M622,95 H650" marker-end="url(#pfa)"/><path class="ln" d="M780,95 H836" marker-end="url(#pfa)"/>
 <text class="yn" x="809" y="86">YES</text>
@@ -29,8 +29,8 @@ window.PERMIT = {
 <path class="ln" d="M242,130 V265"/>
 <path class="ln" d="M242,190 H334" marker-end="url(#pfa)"/><text class="lb" x="288" y="182">필요 시</text>
 <path class="ln" d="M242,265 H334" marker-end="url(#pfa)"/><text class="lb" x="288" y="257">필요 시</text>
-<rect class="bx opt" x="336" y="160" width="128" height="60" rx="6"/><text class="b" x="400" y="186">경관심의</text><text class="s" x="400" y="207">6~10주</text>
-<rect class="bx opt" x="336" y="235" width="128" height="60" rx="6"/><text class="b" x="400" y="261">특수구조 구조심의</text><text class="s" x="400" y="282">6~10주</text>
+<g class="plink" data-psec="parallel" data-pgo="p-sep"><title>병행 심의·협의 탭의 따로 받는 심의·허가 표로 이동</title><rect class="bx opt" x="336" y="160" width="128" height="60" rx="6"/><text class="b" x="400" y="186">경관심의</text><text class="s" x="400" y="207">6~10주 · 표 보기 ↗</text></g>
+<g class="plink" data-psec="parallel" data-pgo="p-sep"><title>병행 심의·협의 탭의 따로 받는 심의·허가 표로 이동</title><rect class="bx opt" x="336" y="235" width="128" height="60" rx="6"/><text class="b" x="400" y="261">특수구조 구조심의</text><text class="s" x="400" y="282">6~10주 · 표 보기 ↗</text></g>
 <path class="ln" d="M464,190 H558 V132" marker-end="url(#pfa)"/><text class="nt" x="566" y="182">접수 전 완료</text>
 <path class="ln d" d="M464,265 H902 V132" marker-end="url(#pfb)"/><text class="lb" x="690" y="286">보통 허가 전에 완료 · 심의 중이면 조건부 허가 가능</text>
 <path class="ln" d="M966,95 H980 V318 H84 V368" marker-end="url(#pfa)"/>
@@ -45,10 +45,10 @@ window.PERMIT = {
     { phase:"eng", name:"인허가 도서 작성", time:"약 1주", desc:"기본도·구조도·토목기초도, 구적표, 블록배치도, 허가면적현황, 각 부서 협의 서류(아래 표)." },
     { phase:"eng", name:"시청·관련 부서 사전협의", time:"약 1주", desc:"설계도서 법규 검토와 오류 점검, 허가 담당자와 신청 건 사전협의. 소방서에는 소방 설계자료 전달." },
     { phase:"eng", name:"세움터 접수", time:"건축허가 신청", desc:"설계도서 등록·표준파일 변환·자격자 서명, 의제협의(에너지·비행안전·소방·정보통신·장애인편의) 신청 후 민원 신청." },
-    { phase:"eng", name:"관련 부서 검토·보완", time:"2~3주", desc:"건축과(건축법)·소방서(기계·전기소방)·정보통신·장애인편의·산업단지공단·환경(오폐수)·안전보건공단(유해위험방지계획 대상 확인, 철거 포함 시 해체계획)·개발행위허가 검토. 보완 요청 시 세움터에서 보완 접수." },
+    { phase:"eng", name:"관련 부서 검토·보완", time:"2~3주", go:{ sec:"parallel", id:"p-review", label:"관련 부서 검토(의제·동의·확인) 표 보기" }, desc:"건축과(건축법)·소방서(기계·전기소방)·정보통신·장애인편의·산업단지공단·환경(오폐수)·안전보건공단(유해위험방지계획 대상 확인, 철거 포함 시 해체계획)·개발행위허가 검토. 보완 요청 시 세움터에서 보완 접수." },
     { phase:"eng", name:"건축허가", kind:"done", time:"허가일", desc:"허가필증·협의결과 내려받아 발주처·시공사 전달, 등록면허세 납부." },
-    { phase:"eng", name:"경관심의 (필요 시)", kind:"opt", time:"6~10주", when:"도서 작성 후, 세움터 접수(건축허가 신청) 전까지 완료", desc:"대상 건축물은 건축허가 접수 전에 심의를 마쳐야 합니다. 약 2개월 1회 개최." },
-    { phase:"eng", name:"특수구조 구조심의 (필요 시)", kind:"opt", time:"6~10주", when:"도서 작성 후, 보통 건축허가 전에 완료", desc:"경간 20m 이상 등 특수구조 건축물은 지방건축위원회 구조심의. 실무는 건축허가 전에 받고, 심의가 끝나지 않았으면 조건부 허가도 가능. 법정 기한은 착공신고 전(시행령 제6조의3)." },
+    { phase:"eng", name:"경관심의 (필요 시)", kind:"opt", time:"6~10주", go:{ sec:"parallel", id:"p-sep", label:"따로 받는 심의·허가 표 보기" }, when:"도서 작성 후, 세움터 접수(건축허가 신청) 전까지 완료", desc:"대상 건축물은 건축허가 접수 전에 심의를 마쳐야 합니다. 약 2개월 1회 개최." },
+    { phase:"eng", name:"특수구조 구조심의 (필요 시)", kind:"opt", time:"6~10주", go:{ sec:"parallel", id:"p-sep", label:"따로 받는 심의·허가 표 보기" }, when:"도서 작성 후, 보통 건축허가 전에 완료", desc:"경간 20m 이상 등 특수구조 건축물은 지방건축위원회 구조심의. 실무는 건축허가 전에 받고, 심의가 끝나지 않았으면 조건부 허가도 가능. 법정 기한은 착공신고 전(시행령 제6조의3)." },
     { phase:"con", name:"착공신고", time:"착공 전", desc:"구조심의 결과 반영, 지반조사 보고서, 감리계약, 유해위험방지계획서 등 착공 서류." },
     { phase:"con", name:"공사·감리", time:"시공 중", desc:"공사감리자가 설계도서대로 시공되는지 확인하고 감리보고. 설계가 바뀌면 허가·신고 사항 변경." },
     { phase:"con", name:"사용승인", kind:"done", time:"준공 후", desc:"감리완료보고, 소방 완공검사, 인허가 서류를 감리자에게 전달, 건축물대장 정리와 공장등록 변경." }
@@ -64,8 +64,8 @@ window.PERMIT = {
     { type:"동의", dept:"소방서", check:"건축허가 동의 — 기계소방·전기소방 설계 검토", law:"소방시설법 제6조" },
     { type:"확인", dept:"사회복지 부서 (장애인단체 대행)", check:"장애인 편의시설 설치기준 적합 여부 확인 (지역 지체장애인협회 등이 대행)", law:"장애인등편의법 제9조의2, 제9조의3" },
     { type:"확인", dept:"정보통신 부서", check:"정보통신설비 착공 전 설계도 확인 (준공 때 사용전검사)", law:"정보통신공사업법 제36조" },
-    { type:"제출", dept:"건축과 (에너지)", check:"에너지절약계획서 검토 (연면적 500㎡ 이상 등 대상일 때)", law:"녹색건축법 제14조" },
-    { type:"확인", dept:"산업단지공단", check:"국가산업단지 관리기본계획·입주계약 조건 확인", law:"산업집적법 제33조, 제38조" },
+    { type:"제출", dept:"건축과 (에너지)", check:"에너지절약계획서 제출·검토 — 건축허가(대수선 제외)·용도변경 때, 연면적 500㎡ 이상 등 대상일 때", law:"녹색건축법 제14조" },
+    { type:"확인", dept:"산업단지공단", check:"산업단지 관리기본계획 적합 여부, 입주계약·변경계약(관리기관과 체결) 확인", law:"산업집적법 제33조, 제38조" },
     { type:"의제", dept:"도시계획 부서", check:"개발행위허가 — 공작물 설치·토지형질변경", law:"건축법 제11조 제5항 제3호, 국토계획법 제56조" },
     { type:"의제", dept:"건축과", check:"공작물 축조신고(굴뚝·옹벽·저장시설 등), 공사용 가설건축물 축조신고", law:"건축법 제11조 제5항 제1호·제2호, 제83조" },
     { type:"의제", dept:"환경 부서", check:"생활오수 — 개인하수처리시설 설치신고, 배수설비 설치신고", law:"건축법 제11조 제5항 제11호·제12호, 하수도법 제27조, 제34조" },
