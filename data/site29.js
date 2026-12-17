@@ -9,6 +9,7 @@
   1. 테마 '소방시설': 규칙 보완 + 공장·창고 설치 기준표, 특수가연물(석탄·코크스) 표, 설치 제외(별표6), 절차·점검 표, 방염 대상
   2. 체크리스트: 소방 분야 재판정(옥외소화전·비상경보·비상방송·피난기구·유도등·비상조명등·소화용수·연결송수관·연결살수·비상콘센트·무선통신·물분무등·감리·자체점검·방염 등)
   3. 단계별 항목: 새 항목 6개 + 기존 소방 항목 설명 보완
+  v2 (2026-12-17): 체크리스트의 소방공사감리·임시소방시설을 '공사·안전' 분야로 옮김
   - 사이트_조정28.js 다음, 법령배경.js 앞에 실행
 */
 (function(){
@@ -182,6 +183,18 @@ if (SCp && !SCp.v29) {
       var keep = old.items.filter(function(x){ return ["옥내소화전","스프링클러","자동화재탐지설비"].indexOf(x.k) < 0; });
       old.items = items.slice(0, 2).concat(items.slice(2), keep);
       if (sg) old.items.push({ st:"chk", k:"특수가연물", t:"석탄·코크스(석탄·목탄류) 기준 1만kg: 500배(5천톤) 자탐, 750배(7천5백톤) 옥내·옥외소화전·건축허가 동의, 1,000배(1만톤) 스프링클러(화재예방법 시행령 별표2, " + FS + " 별표4).", th:"firesystem", hit:"특수가연물 (석탄·코크스)" });
+      // 공사 중 이행 항목은 '공사·안전' 분야로 (2026-12-17 사용자 요청: 소방감리는 공사 탭에)
+      var cg = null;
+      r.groups.forEach(function(g){ if (g.g === "공사·안전") cg = g; });
+      if (cg) {
+        var pick = function(k){ for (var q = 0; q < old.items.length; q++) if (old.items[q].k === k) return old.items.splice(q, 1)[0]; return null; };
+        var sv = pick("소방공사감리"), tf = pick("임시소방시설");
+        var at = -1, fm = -1;
+        cg.items.forEach(function(x, q){ if (x.k === "특수구조 공사감리") at = q; });
+        if (sv) cg.items.splice(at < 0 ? cg.items.length : at + 1, 0, sv);
+        cg.items.forEach(function(x, q){ if (x.k === "건설현장 소방안전관리자") fm = q; });
+        if (tf) cg.items.splice(fm < 0 ? cg.items.length : fm, 0, tf);
+      }
     }
     return r;
   };
